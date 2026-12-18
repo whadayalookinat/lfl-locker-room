@@ -114,9 +114,10 @@ async function loadComments({scroll='preserve'}={}){
  }else{
   const ids=[...new Set(comments.map(c=>c.author_id))];
   const teamRecordsPromise=loadTeamRecords();
-  const {data:members,error:memberError}=await db.from('league_members').select('user_id,display_name').in('user_id',ids);
+  const {data:members,error:memberError}=await db.from('league_members').select('user_id,display_name,username').in('user_id',ids);
   if(request!==commentsRequest||week!==Number($('week').value))return false;
   if(memberError){note('Could not load author names: '+memberError.message,true);return false;}
+  const membersById=new Map((members||[]).map(m=>[m.user_id,m]));
   const names=new Map((members||[]).map(m=>[m.user_id,m.display_name]));
   // Use the discussion season, not the member's latest assignment.
   const {data:assignments,error:teamError}=await db.from('member_season_teams').select('user_id,team_name').eq('season',2026).in('user_id',ids);
@@ -132,6 +133,12 @@ async function loadComments({scroll='preserve'}={}){
    if(colors){article.style.setProperty('--team-primary',colors[0]);article.style.setProperty('--team-secondary',colors[1]);}
    const meta=document.createElement('div');meta.className='meta';
    const author=document.createElement('strong');author.textContent=names.get(c.author_id)||'Former member';
+    // Commissioner's harmless prank: obscure only username 'tom' in comments.
+    if(membersById.get(c.author_id)?.username?.toLowerCase()==='tom'){
+      const bar=document.createElement('span');bar.className='lfl-name-redaction';
+      bar.textContent=author.textContent;bar.setAttribute('aria-label','Name redacted due to elimination');
+      bar.title='Identity withheld due to poor performance';author.replaceChildren(bar);
+    }
    const time=document.createElement('span');time.className='time';time.textContent=new Date(c.created_at).toLocaleString();
    meta.append(author);
    if(colors){const tag=document.createElement('span');tag.className='team-tag';const record=teamRecords.get(TEAM_ALIASES[assigned]||assigned);tag.textContent=assigned+(record?'  '+record:'');tag.title=assigned+(record?' · '+record:'');tag.style.setProperty('--team-primary',colors[0]);tag.style.setProperty('--team-secondary',colors[1]);meta.append(tag);}
