@@ -91,3 +91,29 @@ body .console-nav a:active {
     background-image: none;
   }
 }
+
+/* Visual-only black marker over Tom's comment display name; account stays intact. */
+.lfl-name-redaction {
+  position: relative;
+  display: inline-block;
+  min-width: 4.1em;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  white-space: nowrap;
+  user-select: none;
+  vertical-align: baseline;
+}
+.lfl-name-redaction::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: -2px;
+  right: -5px;
+  top: 48%;
+  height: .92em;
+  background: #0b0b0b;
+  transform: translateY(-50%) rotate(-2deg);
+  border-radius: 2px 0 2px 1px;
+  box-shadow: -2px 2px 0 #292929, 1px -1px 0 #111;
+  pointer-events: none;
+}
